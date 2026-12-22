@@ -82,6 +82,69 @@ services:
       retries: 5
       start_period: 15s
 
+  engine:
+    image: ctc-engine:local
+
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+
+    user: "10001:10001"
+
+    read_only: true
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+
+    environment:
+      CTC_APP_NAME: ${CTC_APP_NAME:?Missing app name}
+      CTC_ENVIRONMENT: ${CTC_ENVIRONMENT:?Missing environment}
+      CTC_LOG_LEVEL: ${CTC_LOG_LEVEL:?Missing log level}
+      CTC_TIMEZONE: ${CTC_TIMEZONE:?Missing timezone}
+      CTC_ENGINE_PORT: ${CTC_ENGINE_PORT:?Missing engine port}
+      CTC_POSTGRES_HOST: ${CTC_POSTGRES_HOST:?Missing database host}
+      CTC_POSTGRES_PORT: ${CTC_POSTGRES_PORT:?Missing database port}
+      CTC_POSTGRES_DATABASE: ${CTC_POSTGRES_DATABASE:?Missing database name}
+      CTC_POSTGRES_APP_USER: ${CTC_POSTGRES_APP_USER:?Missing database user}
+      CTC_REDIS_HOST: ${CTC_REDIS_HOST:?Missing Redis host}
+      CTC_REDIS_PORT: ${CTC_REDIS_PORT:?Missing Redis port}
+      CTC_REDIS_DATABASE: ${CTC_REDIS_DATABASE:?Missing Redis database}
+
+    secrets:
+      - postgres_app_password
+      - redis_password
+      - flask_secret_key
+
+    networks:
+      - frontend
+      - database
+      - cache
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health/ready', timeout=12).close()"
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 20s
+
+    stop_grace_period: 35s
+
 networks:
   frontend:
     driver: bridge
