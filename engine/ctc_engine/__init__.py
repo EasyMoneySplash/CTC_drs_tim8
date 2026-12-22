@@ -2,12 +2,21 @@
 
 from flask import Flask
 
+from ctc_engine.config import Settings, load_settings
 from ctc_engine.routes.health import health
 
 
-def create_app() -> Flask:
+def create_app(settings: Settings | None = None) -> Flask:
     """Create and configure the Flask application."""
+    config = load_settings() if settings is None else settings
+
     app = Flask(__name__)
+
+    app.secret_key = config.flask_secret_key
+    app.config["CTC_APP_NAME"] = config.app_name
+    app.config["CTC_ENVIRONMENT"] = config.environment
+
+    app.extensions["ctc_settings"] = config
 
     app.register_blueprint(health)
 
