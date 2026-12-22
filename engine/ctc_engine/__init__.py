@@ -3,6 +3,7 @@
 from flask import Flask
 
 from ctc_engine.config import Settings, load_settings
+from ctc_engine.database import Database
 from ctc_engine.routes.health import health
 
 
@@ -17,6 +18,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     app.config["CTC_ENVIRONMENT"] = config.environment
 
     app.extensions["ctc_settings"] = config
+    app.extensions["ctc_database"] = Database(config)
 
     app.register_blueprint(health)
 
