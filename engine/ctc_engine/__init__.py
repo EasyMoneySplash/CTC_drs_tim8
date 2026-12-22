@@ -5,6 +5,7 @@ from flask import Flask
 from ctc_engine.config import Settings, load_settings
 from ctc_engine.database import Database
 from ctc_engine.redis_store import RedisStore
+from ctc_engine.routes.auth import auth
 from ctc_engine.routes.health import health
 
 
@@ -24,5 +25,6 @@ def create_app(settings: Settings | None = None) -> Flask:
     app.extensions["ctc_redis"] = RedisStore(config)
 
     app.register_blueprint(health)
+    app.register_blueprint(auth)
 
     return app
