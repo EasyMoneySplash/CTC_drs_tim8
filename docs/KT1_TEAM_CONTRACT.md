@@ -8,10 +8,10 @@ Pre pocetka rada tim treba da potvrdi tacan obim KT1 sa nastavnikom.
 
 | Clan | Modul | Isporuka |
 | --- | --- | --- |
-| Djordje | zajednicka osnova i integracija | model, migracije, API ugovori, CI, review |
+| Djordje | zajednicka osnova i kontrola kvaliteta | model, migracije, API ugovori, CI, review |
 | Denis | autentifikacija | login, logout, JWT, Redis lockout/revocation, UI i testovi |
 | Djuka | korisnici | registracija, profil, administracija, zahtev za ulogu, UI i testovi |
-| Muslima | lokacije | CRUD, autorstvo, validacija, UI i testovi |
+| Pavle | lokacije | CRUD, autorstvo, validacija, UI, testovi, zavrsna integracija i E2E testiranje |
 
 WebSocket, imejl, slike, ocene, komentari i omiljene lokacije ulaze u konkretne
 issue-e kada se potvrdi obim KT1. Ne predstavljati ih kao zavrsene samo zato sto
@@ -73,8 +73,8 @@ Blueprint-a proveriti da li gateway cuva prefix ili ga skida; javni URL ostaje i
 | DELETE | /api/admin/users/{id} | Djuka |
 | GET | /api/admin/author-requests | Djuka |
 | PATCH | /api/admin/author-requests/{id} | Djuka |
-| GET, POST | /api/locations | Muslima |
-| GET, PATCH, DELETE | /api/locations/{id} | Muslima |
+| GET, POST | /api/locations | Pavle |
+| GET, PATCH, DELETE | /api/locations/{id} | Pavle |
 
 Zajednicki JSON ugovor za greske: `{"error":{"code":"invalid_input","message":"..."}}`.
 Koristiti `ctc_engine.api_errors.api_error` za kontrolisane greske.
@@ -87,7 +87,7 @@ Za zajednicki JSON klijent uspesne operacije vracaju JSON (ukljucujuci logout/de
 ne koristiti 204 bez posebne obrade.
 
 Auth ugovor: Denis obezbedjuje zajednicku validaciju Bearer JWT-a i pristup
-proverenom identitetu. Role ne uzimati iz request body-ja. Djuka i Muslima
+proverenom identitetu. Role ne uzimati iz request body-ja. Djuka i Pavle
 koriste isti mehanizam; provera vlasnistva i aktuelnih dozvola je na serveru.
 Za token i password hash izabrati standardne biblioteke i usaglasiti lockfile
 sa Djordjem. Ne cuvati JWT u localStorage kao podrazumevani pristup.
@@ -117,11 +117,11 @@ build koristi relativne /api URL-ove.
 2. Svi kreiraju feature grane iz novog main-a.
 3. Djuka priprema registraciju na zajednickom modelu; Denis dogovara
    password-hashing ugovor sa Djukom pre implementacije login-a.
-4. Muslima razvija lokacije koristeci zajednicki korisnicki ID i ugovor
+4. Pavle razvija lokacije koristeci zajednicki korisnicki ID i ugovor
    autorizacije; stvarni auth middleware integrise posle prvog Auth PR-a.
 5. Svaki modul isporucuje backend, UI, pozitivne i negativne testove.
 6. Posle svakog merge-a ostali osvazavaju grane.
-7. Zajednicka E2E provera: registracija -> prijava -> zahtev za autora
+7. Pavle vodi zajednicku E2E proveru: registracija -> prijava -> zahtev za autora
    -> odobrenje -> nova lokacija -> drugi korisnik ne moze da je menja
    -> odjava -> opozvani token odbijen.
 8. Finalna KT1 demonstracija i provera prema stvarnom kriterijumu asistenta.
