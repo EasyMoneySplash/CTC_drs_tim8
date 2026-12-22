@@ -13,6 +13,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     config = load_settings() if settings is None else settings
 
     app = Flask(__name__)
+    app.logger.setLevel(config.log_level)
 
     app.secret_key = config.flask_secret_key
     app.config["CTC_APP_NAME"] = config.app_name

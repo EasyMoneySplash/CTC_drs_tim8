@@ -48,11 +48,7 @@ CREATE ROLE :"app_user" WITH
 
 \unset app_password
 
-REVOKE ALL ON DATABASE :"db_name" FROM PUBLIC;
-GRANT CONNECT ON DATABASE :"db_name" TO :"app_user";
-
-REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE, CREATE ON SCHEMA public TO :"app_user";
+\i /usr/local/share/ctc/001-harden-app-role.sql
 
 COMMIT;
 SQL

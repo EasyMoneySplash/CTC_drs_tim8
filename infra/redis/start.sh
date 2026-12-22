@@ -22,8 +22,13 @@ umask 077
 
 acl_file=$(mktemp /tmp/ctc-redis-acl.XXXXXX)
 
-printf 'user default reset on #%s ~* &* +@all -@admin -@dangerous\n' \
-    "$digest" > "$acl_file"
+permissions='-@all +auth +ping +hello +select +client|setinfo'
+permissions="$permissions +get +set +exists +del +ttl +pttl"
+permissions="$permissions +expire +pexpire +incr +incrby"
+permissions="$permissions +watch +unwatch +multi +exec +discard"
+
+printf 'user default reset on #%s ~ctc:* resetchannels %s\n' \
+    "$digest" "$permissions" > "$acl_file"
 
 chmod 600 "$acl_file"
 

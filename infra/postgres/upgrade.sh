@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+: "${POSTGRES_USER:?Missing admin user}"
+: "${POSTGRES_DB:?Missing database name}"
+: "${CTC_POSTGRES_APP_USER:?Missing app user}"
+
+if [[ "$POSTGRES_USER" == "$CTC_POSTGRES_APP_USER" ]]; then
+    echo "Database roles must be separate." >&2
+    exit 1
+fi
+
+secret="/run/secrets/postgres_admin_password"
+
+if [[ ! -r "$secret" ]]; then
+    echo "Administrative secret is not readable." >&2
+    exit 1
+fi
+
+if [[ "$(wc -c < "$secret")" -ne 64 ]] ||
+   ! grep -Eq '^[0-9a-f]{64}$' "$secret"; then
+    echo "Invalid administrative secret format." >&2
+    exit 1
+fi
+
+echo "Applying PostgreSQL security migration 001."
+
+PGPASSWORD="$(cat "$secret")" \
+PGCONNECT_TIMEOUT=5 \
+psql -X -w \
+    --host postgres \
+    --port 5432 \
+    --username "$POSTGRES_USER" \
+    --dbname "$POSTGRES_DB" \
+    --set=ON_ERROR_STOP=1 \
+    --set=app_user="$CTC_POSTGRES_APP_USER" \
+    --set=db_name="$POSTGRES_DB" \
+    --single-transaction \
+    --file=/usr/local/share/ctc/001-harden-app-role.sql
+
+echo "PostgreSQL security migration 001 completed."
