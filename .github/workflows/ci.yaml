@@ -324,7 +324,8 @@ jobs:
 
           print("ALL DOCKER SMOKE TESTS PASSED")
           PY
-
+      - name: Authentication integration tests
+        run: docker compose exec -T engine python - < engine/tests/auth_integration_smoke.py
       - name: Report container state
         if: ${{ always() }}
         run: |
