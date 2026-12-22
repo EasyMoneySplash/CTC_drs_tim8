@@ -395,9 +395,77 @@ def legacy_upgrade(folder: Path) -> None:
         report("Idempotent upgrade")
         project.compose("run", "--rm", "--no-deps", "postgres-upgrade")
         project.verify("upgraded")
+        verify_user_model(project)
         report("Legacy-volume regression: PASS")
     finally:
         project.cleanup()
+
+
+ORM_PROBE = """
+import uuid
+from datetime import date
+
+from ctc_engine.config import load_settings
+from ctc_engine.database import Database
+from ctc_engine.models.user import User, UserRole
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+
+database = Database(load_settings())
+try:
+    with database.session_factory() as session:
+        email = f"probe-{uuid.uuid4().hex}@example.invalid"
+        account = User(
+            first_name="Probe",
+            last_name="Account",
+            email=email,
+            password_hash="synthetic-test-only",
+            date_of_birth=date(2000, 1, 1),
+            gender="unspecified",
+            country="RS",
+            street="Probe",
+            street_number="1",
+        )
+        session.add(account)
+        session.flush()
+        assert account.id is not None
+        assert account.role == UserRole.ANGLER.value
+        found = session.scalar(select(User).where(User.email == email))
+        assert found is account
+        account.first_name = "Updated"
+        session.flush()
+        session.refresh(account)
+        assert account.first_name == "Updated"
+        try:
+            with session.begin_nested():
+                session.add(User(
+                    first_name="Duplicate",
+                    last_name="Probe",
+                    email=email,
+                    password_hash="synthetic-test-only",
+                    date_of_birth=date(2000, 1, 1),
+                    gender="unspecified",
+                    country="RS",
+                    street="Probe",
+                    street_number="1",
+                ))
+                session.flush()
+        except IntegrityError:
+            pass
+        else:
+            raise SystemExit("Duplicate email accepted.")
+        session.delete(account)
+        session.flush()
+        assert session.scalar(select(User).where(User.email == email)) is None
+        session.rollback()
+finally:
+    database.dispose()
+print("SQLAlchemy User CRUD, default role and duplicate rejection: PASS")
+"""
+
+
+def verify_user_model(project: Project) -> None:
+    project.compose("exec", "-T", "engine", "python", "-", data=ORM_PROBE.encode("utf-8"))
 
 
 def fresh_install(folder: Path) -> None:
@@ -412,6 +480,7 @@ def fresh_install(folder: Path) -> None:
         require(project.state("engine").startswith("running|"), "Fresh Engine did not start.")
         project.verify_volume()
         project.verify("fresh")
+        verify_user_model(project)
         report("Fresh installation: PASS")
     finally:
         project.cleanup()

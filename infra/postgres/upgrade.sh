@@ -24,19 +24,27 @@ if [[ "$(wc -c < "$secret")" -ne 64 ]] ||
     exit 1
 fi
 
+run_migration() {
+    local migration_file="$1"
+
+    PGPASSWORD="$(cat "$secret")" \
+    PGCONNECT_TIMEOUT=5 \
+    psql -X -w \
+        --host postgres \
+        --port 5432 \
+        --username "$POSTGRES_USER" \
+        --dbname "$POSTGRES_DB" \
+        --set=ON_ERROR_STOP=1 \
+        --set=app_user="$CTC_POSTGRES_APP_USER" \
+        --set=db_name="$POSTGRES_DB" \
+        --single-transaction \
+        --file="$migration_file"
+}
+
 echo "Applying PostgreSQL security migration 001."
+run_migration /usr/local/share/ctc/001-harden-app-role.sql
 
-PGPASSWORD="$(cat "$secret")" \
-PGCONNECT_TIMEOUT=5 \
-psql -X -w \
-    --host postgres \
-    --port 5432 \
-    --username "$POSTGRES_USER" \
-    --dbname "$POSTGRES_DB" \
-    --set=ON_ERROR_STOP=1 \
-    --set=app_user="$CTC_POSTGRES_APP_USER" \
-    --set=db_name="$POSTGRES_DB" \
-    --single-transaction \
-    --file=/usr/local/share/ctc/001-harden-app-role.sql
+echo "Applying PostgreSQL schema migration 002."
+run_migration /usr/local/share/ctc/002-create-users.sql
 
-echo "PostgreSQL security migration 001 completed."
+echo "PostgreSQL migrations completed."

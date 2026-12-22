@@ -82,6 +82,7 @@ services:
     volumes:
       - ./infra/postgres/upgrade.sh:/usr/local/bin/ctc-postgres-upgrade.sh:ro
       - ./infra/postgres/migrations/001-harden-app-role.sql:/usr/local/share/ctc/001-harden-app-role.sql:ro
+      - ./infra/postgres/migrations/002-create-users.sql:/usr/local/share/ctc/002-create-users.sql:ro
 
     depends_on:
       postgres:
