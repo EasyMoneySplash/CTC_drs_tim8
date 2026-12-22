@@ -7,6 +7,7 @@ from ctc_engine.database import Database
 from ctc_engine.redis_store import RedisStore
 from ctc_engine.routes.auth import auth
 from ctc_engine.routes.health import health
+from ctc_engine.routes.users import users
 
 
 def create_app(settings: Settings | None = None) -> Flask:
@@ -26,5 +27,6 @@ def create_app(settings: Settings | None = None) -> Flask:
 
     app.register_blueprint(health)
     app.register_blueprint(auth)
+    app.register_blueprint(users)
 
     return app
