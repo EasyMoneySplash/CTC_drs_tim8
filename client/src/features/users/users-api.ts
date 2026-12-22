@@ -1,7 +1,7 @@
 import { requestJson } from '../../shared/api';
 import type { ApiResult } from '../../shared/api';
 
-import type { RegistrationInput } from './user-validation';
+import type { ProfileInput, RegistrationInput } from './user-validation';
 
 export type UserRole = 'angler' | 'author' | 'admin';
 
@@ -105,4 +105,63 @@ export async function register(input: RegistrationInput): Promise<ApiResult<Publ
     },
     { includeAuth: false },
   );
+}
+
+export interface PasswordChange {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export function getMe(): Promise<ApiResult<PublicUser>> {
+  return requestJson('/api/users/me', decodeUser);
+}
+
+export function updateMe(
+  input: ProfileInput,
+  passwordChange: PasswordChange | null = null,
+): Promise<ApiResult<PublicUser>> {
+  return requestJson('/api/users/me', decodeUser, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      first_name: input.firstName.trim(),
+      last_name: input.lastName.trim(),
+      email: input.email.trim().toLowerCase(),
+      date_of_birth: input.dateOfBirth,
+      gender: input.gender,
+      country: input.country.trim(),
+      street: input.street.trim(),
+      street_number: input.streetNumber.trim(),
+      ...(passwordChange === null
+        ? {}
+        : {
+            current_password: passwordChange.currentPassword,
+            new_password: passwordChange.newPassword,
+          }),
+    }),
+  });
+}
+
+export function uploadProfileImage(file: File): Promise<ApiResult<PublicUser>> {
+  return requestJson('/api/users/me/image', decodeUser, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': file.type,
+    },
+    body: file,
+  });
+}
+
+export function deleteProfileImage(): Promise<ApiResult<PublicUser>> {
+  return requestJson('/api/users/me/image', decodeUser, { method: 'DELETE' });
+}
+
+export function profileImageUrl(user: PublicUser): string | null {
+  if (user.profileImageKey === null) {
+    return null;
+  }
+
+  return `/api/users/${encodeURIComponent(user.id)}/image?v=${encodeURIComponent(user.profileImageKey)}`;
 }

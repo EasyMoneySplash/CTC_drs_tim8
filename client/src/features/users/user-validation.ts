@@ -71,11 +71,13 @@ function isFilled(value: string, maxLength: number): boolean {
   return trimmed !== '' && trimmed.length <= maxLength;
 }
 
-export function validateRegistration(
-  input: RegistrationInput,
-  passwordConfirmation: string,
-  today: string = utcToday(),
-): string | null {
+export type ProfileInput = Omit<RegistrationInput, 'password'>;
+
+export const MAX_IMAGE_BYTES = 1024 * 1024;
+
+export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+
+export function validateProfile(input: ProfileInput, today: string = utcToday()): string | null {
   if (
     !isFilled(input.firstName, LIMITS.name) ||
     !isFilled(input.lastName, LIMITS.name) ||
@@ -90,20 +92,44 @@ export function validateRegistration(
     return 'Unesi ispravnu email adresu.';
   }
 
-  if (input.password.length < LIMITS.passwordMin || input.password.length > LIMITS.passwordMax) {
-    return `Lozinka mora imati najmanje ${String(LIMITS.passwordMin)} karaktera.`;
-  }
-
-  if (input.password !== passwordConfirmation) {
-    return 'Lozinke se ne poklapaju.';
-  }
-
   if (!isValidDateOfBirth(input.dateOfBirth, today)) {
     return 'Unesi ispravan datum rođenja.';
   }
 
   if (!isGender(input.gender)) {
     return 'Izaberi pol.';
+  }
+
+  return null;
+}
+
+export function validateNewPassword(password: string, confirmation: string): string | null {
+  if (password.length < LIMITS.passwordMin || password.length > LIMITS.passwordMax) {
+    return `Lozinka mora imati najmanje ${String(LIMITS.passwordMin)} karaktera.`;
+  }
+
+  if (password !== confirmation) {
+    return 'Lozinke se ne poklapaju.';
+  }
+
+  return null;
+}
+
+export function validateRegistration(
+  input: RegistrationInput,
+  passwordConfirmation: string,
+  today: string = utcToday(),
+): string | null {
+  return validateProfile(input, today) ?? validateNewPassword(input.password, passwordConfirmation);
+}
+
+export function validateImage(file: File): string | null {
+  if (!IMAGE_TYPES.some((type) => type === file.type)) {
+    return 'Slika mora biti PNG, JPEG ili WEBP.';
+  }
+
+  if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {
+    return 'Slika može imati najviše 1 MB.';
   }
 
   return null;

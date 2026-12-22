@@ -47,4 +47,7 @@ run_migration /usr/local/share/ctc/001-harden-app-role.sql
 echo "Applying PostgreSQL schema migration 002."
 run_migration /usr/local/share/ctc/002-create-users.sql
 
+echo "Applying PostgreSQL schema migration 003."
+run_migration /usr/local/share/ctc/003-create-user-profile-images.sql
+
 echo "PostgreSQL migrations completed."

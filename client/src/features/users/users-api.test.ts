@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { decodeUser, register } from './users-api';
+import {
+  decodeUser,
+  deleteProfileImage,
+  getMe,
+  profileImageUrl,
+  register,
+  updateMe,
+  uploadProfileImage,
+} from './users-api';
 import type { RegistrationInput } from './user-validation';
 
 import { clearAuthSession, setAuthSession } from '../../shared/auth-session';
@@ -31,6 +39,10 @@ const validUser = {
   role: 'angler',
   created_at: '2026-12-22T10:30:00+00:00',
 };
+
+function jsonBody(init: RequestInit | undefined): unknown {
+  return typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+}
 
 describe('users API', () => {
   afterEach(() => {
@@ -133,5 +145,105 @@ describe('users API', () => {
     { ...validUser, profile_image_key: 123 },
   ])('rejects an invalid user response', (body) => {
     expect(decodeUser(body)).toBeUndefined();
+  });
+});
+
+describe('profile API', () => {
+  afterEach(() => {
+    clearAuthSession();
+    vi.unstubAllGlobals();
+  });
+
+  const profile = {
+    firstName: ' Mika ',
+    lastName: 'Mikić',
+    email: ' Mika@Example.com ',
+    dateOfBirth: '1999-01-31',
+    gender: 'female',
+    country: 'Srbija',
+    street: 'Zmaj Jovina',
+    streetNumber: '3',
+  };
+
+  it('loads the current user with the access token', async () => {
+    setAuthSession('header.payload.signature', 60);
+
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json(validUser));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect((await getMe()).ok).toBe(true);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/users/me');
+    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('Authorization')).toBe(
+      'Bearer header.payload.signature',
+    );
+  });
+
+  it('updates the profile without a password change', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json(validUser));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    await updateMe(profile);
+
+    const init = fetchMock.mock.calls[0]?.[1];
+
+    expect(init?.method).toBe('PATCH');
+    expect(jsonBody(init)).toEqual({
+      first_name: 'Mika',
+      last_name: 'Mikić',
+      email: 'mika@example.com',
+      date_of_birth: '1999-01-31',
+      gender: 'female',
+      country: 'Srbija',
+      street: 'Zmaj Jovina',
+      street_number: '3',
+    });
+  });
+
+  it('updates the profile with a password change', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json(validUser));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    await updateMe(profile, { currentPassword: 'OldPassword1', newPassword: 'NewPassword1' });
+
+    expect(jsonBody(fetchMock.mock.calls[0]?.[1])).toMatchObject({
+      current_password: 'OldPassword1',
+      new_password: 'NewPassword1',
+    });
+  });
+
+  it('uploads and deletes the profile image', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockImplementation(() => Promise.resolve(Response.json(validUser)));
+    const file = new File([new Uint8Array(4)], 'slika.webp', { type: 'image/webp' });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    await uploadProfileImage(file);
+    await deleteProfileImage();
+
+    const upload = fetchMock.mock.calls[0]?.[1];
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/users/me/image');
+    expect(upload?.method).toBe('PUT');
+    expect(upload?.body).toBe(file);
+    expect(new Headers(upload?.headers).get('Content-Type')).toBe('image/webp');
+    expect(fetchMock.mock.calls[1]?.[1]?.method).toBe('DELETE');
+  });
+
+  it('builds the profile image URL', () => {
+    const decoded = decodeUser(validUser);
+
+    expect(decoded).toBeDefined();
+
+    if (decoded !== undefined) {
+      expect(profileImageUrl(decoded)).toBeNull();
+      expect(profileImageUrl({ ...decoded, profileImageKey: 'abc' })).toBe(
+        `/api/users/${validUser.id}/image?v=abc`,
+      );
+    }
   });
 });

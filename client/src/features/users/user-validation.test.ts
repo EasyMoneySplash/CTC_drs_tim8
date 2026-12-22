@@ -5,6 +5,9 @@ import {
   isValidDateOfBirth,
   isValidEmail,
   utcToday,
+  validateImage,
+  validateNewPassword,
+  validateProfile,
   validateRegistration,
 } from './user-validation';
 import type { RegistrationInput } from './user-validation';
@@ -128,5 +131,43 @@ describe('user validation', () => {
 
   it('formats the current UTC date', () => {
     expect(utcToday()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('validates profile data without a password', () => {
+    const profile = {
+      firstName: validInput.firstName,
+      lastName: validInput.lastName,
+      email: validInput.email,
+      dateOfBirth: validInput.dateOfBirth,
+      gender: validInput.gender,
+      country: validInput.country,
+      street: validInput.street,
+      streetNumber: validInput.streetNumber,
+    };
+
+    expect(validateProfile(profile, TODAY)).toBeNull();
+    expect(validateProfile({ ...profile, gender: 'x' }, TODAY)).toBe('Izaberi pol.');
+    expect(validateProfile(profile)).toBeNull();
+  });
+
+  it.each([
+    ['NewPassword1', 'NewPassword1', null],
+    ['short', 'short', 'Lozinka mora imati najmanje 8 karaktera.'],
+    ['NewPassword1', 'Other', 'Lozinke se ne poklapaju.'],
+  ])('validates a new password', (password, confirmation, expected) => {
+    expect(validateNewPassword(password, confirmation)).toBe(expected);
+  });
+
+  it.each([
+    ['image/png', 100, null],
+    ['image/jpeg', 1024 * 1024, null],
+    ['image/webp', 1, null],
+    ['image/gif', 100, 'Slika mora biti PNG, JPEG ili WEBP.'],
+    ['image/png', 0, 'Slika može imati najviše 1 MB.'],
+    ['image/png', 1024 * 1024 + 1, 'Slika može imati najviše 1 MB.'],
+  ])('validates image %s of %i bytes', (type, size, expected) => {
+    const file = new File([new Uint8Array(size)], 'slika', { type });
+
+    expect(validateImage(file)).toBe(expected);
   });
 });

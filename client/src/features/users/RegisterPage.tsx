@@ -3,14 +3,9 @@ import { Link, Navigate } from 'react-router';
 
 import { useAuthSession } from '../auth/use-auth-session';
 
+import { ProfileFields } from './ProfileFields';
 import { register } from './users-api';
-import {
-  GENDERS,
-  LIMITS,
-  MIN_DATE_OF_BIRTH,
-  utcToday,
-  validateRegistration,
-} from './user-validation';
+import { LIMITS, validateRegistration } from './user-validation';
 import type { RegistrationInput } from './user-validation';
 
 const EMPTY_FORM: RegistrationInput = {
@@ -120,46 +115,7 @@ export function RegisterPage() {
           }
         }}
       >
-        <label htmlFor="register-first-name">Ime</label>
-        <input
-          id="register-first-name"
-          autoComplete="given-name"
-          value={form.firstName}
-          onChange={(event) => {
-            updateField('firstName', event.target.value);
-          }}
-          maxLength={LIMITS.name}
-          disabled={pending}
-          required
-        />
-
-        <label htmlFor="register-last-name">Prezime</label>
-        <input
-          id="register-last-name"
-          autoComplete="family-name"
-          value={form.lastName}
-          onChange={(event) => {
-            updateField('lastName', event.target.value);
-          }}
-          maxLength={LIMITS.name}
-          disabled={pending}
-          required
-        />
-
-        <label htmlFor="register-email">Email adresa</label>
-        <input
-          id="register-email"
-          type="email"
-          autoComplete="email"
-          placeholder="korisnik@example.com"
-          value={form.email}
-          onChange={(event) => {
-            updateField('email', event.target.value);
-          }}
-          maxLength={LIMITS.email}
-          disabled={pending}
-          required
-        />
+        <ProfileFields idPrefix="register" value={form} disabled={pending} onChange={updateField} />
 
         <label htmlFor="register-password">Lozinka</label>
         <input
@@ -186,78 +142,6 @@ export function RegisterPage() {
             setPasswordConfirmation(event.target.value);
           }}
           maxLength={LIMITS.passwordMax}
-          disabled={pending}
-          required
-        />
-
-        <label htmlFor="register-date-of-birth">Datum rođenja</label>
-        <input
-          id="register-date-of-birth"
-          type="date"
-          autoComplete="bday"
-          value={form.dateOfBirth}
-          onChange={(event) => {
-            updateField('dateOfBirth', event.target.value);
-          }}
-          min={MIN_DATE_OF_BIRTH}
-          max={utcToday()}
-          disabled={pending}
-          required
-        />
-
-        <label htmlFor="register-gender">Pol</label>
-        <select
-          id="register-gender"
-          value={form.gender}
-          onChange={(event) => {
-            updateField('gender', event.target.value);
-          }}
-          disabled={pending}
-          required
-        >
-          <option value="">Izaberi...</option>
-
-          {GENDERS.map((gender) => (
-            <option key={gender.value} value={gender.value}>
-              {gender.label}
-            </option>
-          ))}
-        </select>
-
-        <label htmlFor="register-country">Država</label>
-        <input
-          id="register-country"
-          autoComplete="country-name"
-          value={form.country}
-          onChange={(event) => {
-            updateField('country', event.target.value);
-          }}
-          maxLength={LIMITS.country}
-          disabled={pending}
-          required
-        />
-
-        <label htmlFor="register-street">Ulica</label>
-        <input
-          id="register-street"
-          autoComplete="address-line1"
-          value={form.street}
-          onChange={(event) => {
-            updateField('street', event.target.value);
-          }}
-          maxLength={LIMITS.street}
-          disabled={pending}
-          required
-        />
-
-        <label htmlFor="register-street-number">Broj</label>
-        <input
-          id="register-street-number"
-          value={form.streetNumber}
-          onChange={(event) => {
-            updateField('streetNumber', event.target.value);
-          }}
-          maxLength={LIMITS.streetNumber}
           disabled={pending}
           required
         />

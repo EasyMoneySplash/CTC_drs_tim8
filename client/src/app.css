@@ -202,6 +202,65 @@ button:disabled {
   font-size: 14px;
 }
 
+.profile-card {
+  max-width: 520px;
+}
+
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.profile-summary .auth-subtitle {
+  margin: 4px 0 0;
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-avatar-empty {
+  display: grid;
+  place-items: center;
+  background: #e3efeb;
+  color: #176b5b;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.profile-image-actions {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+
+.profile-section-title {
+  margin: 12px 0 4px;
+  font-size: 18px;
+  color: #173f39;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (max-width: 480px) {
   .app-nav {
     padding: 14px 16px;

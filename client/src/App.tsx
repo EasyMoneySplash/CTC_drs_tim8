@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router';
 import { LoginPage } from './features/auth/LoginPage';
 import { LogoutButton } from './features/auth/LogoutButton';
 import { useAuthSession } from './features/auth/use-auth-session';
+import { ProfilePage } from './features/users/ProfilePage';
 import { RegisterPage } from './features/users/RegisterPage';
 
 import './app.css';
@@ -27,7 +28,10 @@ function AppLayout() {
                 <Link to="/register">Registracija</Link>
               </>
             ) : (
-              <LogoutButton />
+              <>
+                <Link to="/profile">Profil</Link>
+                <LogoutButton />
+              </>
             )}
           </div>
         </nav>
@@ -64,6 +68,7 @@ function AppLayout() {
 
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
 
           <Route
             path="*"
