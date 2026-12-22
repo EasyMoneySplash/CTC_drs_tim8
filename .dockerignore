@@ -1,0 +1,65 @@
+# Version control
+.git
+.github
+
+# Credentials and local configuration
+**/.env
+**/.env.*
+**/.secrets
+**/.secrets/**
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+
+# IDE
+.vscode
+.idea
+.vs
+
+# Python
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.egg-info
+
+# Python tooling
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.coverage
+**/htmlcov
+**/coverage.xml
+
+# Node.js
+**/node_modules
+**/.npm-cache
+**/.vite
+**/*.tsbuildinfo
+
+# Build and test artifacts
+**/dist
+**/build
+**/coverage
+**/playwright-report
+**/test-results
+
+# Runtime data
+**/logs
+**/*.log
+**/tmp
+**/temp
+**/uploads
+**/postgres-data
+**/redis-data
+
+# Local Docker overrides
+compose.override.yaml
+compose.override.yml
+
+# Operating system files
+**/.DS_Store
+**/Thumbs.db
+**/Desktop.ini

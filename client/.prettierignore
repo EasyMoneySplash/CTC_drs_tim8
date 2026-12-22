@@ -1,0 +1,9 @@
+node_modules/
+.npm-cache/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+*.tsbuildinfo

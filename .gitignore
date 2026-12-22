@@ -1,0 +1,96 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.python-version.local
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Flask
+instance/
+.webassets-cache/
+
+# Node.js
+node_modules/
+.npm/
+.npm-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Frontend
+dist/
+build/
+.vite/
+*.tsbuildinfo
+coverage/
+.eslintcache
+playwright-report/
+test-results/
+
+# IDE
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Runtime data
+logs/
+*.log
+tmp/
+temp/
+uploads/
+*.pid
+
+# Database and Redis runtime data
+postgres-data/
+redis-data/
+*.rdb
+*.aof
+
+# Local Docker overrides
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yml
+
+# Temporary editor files
+*.swp
+*.swo
+*~
+
+# Local application secrets
+.secrets/
