@@ -52,7 +52,22 @@ REVOKE ALL ON DATABASE :"db_name" FROM PUBLIC;
 GRANT CONNECT ON DATABASE :"db_name" TO :"app_user";
 
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE, CREATE ON SCHEMA public TO :"app_user";
+-- Restrict application schema privileges.
+REVOKE CREATE ON SCHEMA public FROM :"app_user";
+GRANT USAGE ON SCHEMA public TO :"app_user";
+
+-- Restrict access to PostgreSQL maintenance databases.
+REVOKE CONNECT, TEMPORARY ON DATABASE postgres, template1 FROM PUBLIC;
+
+-- Set application-specific session limits.
+ALTER ROLE :"app_user" IN DATABASE :"db_name"
+    SET statement_timeout = '10s';
+
+ALTER ROLE :"app_user" IN DATABASE :"db_name"
+    SET lock_timeout = '3s';
+
+ALTER ROLE :"app_user" IN DATABASE :"db_name"
+    SET idle_in_transaction_session_timeout = '30s';
 
 COMMIT;
 SQL
