@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 
 import { useAuthSession } from '../auth/use-auth-session';
 
 import { ProfileFields } from './ProfileFields';
+import { ROLE_LABELS } from './user-roles';
 import {
   deleteProfileImage,
   getMe,
@@ -11,7 +12,7 @@ import {
   updateMe,
   uploadProfileImage,
 } from './users-api';
-import type { PublicUser, UserRole } from './users-api';
+import type { PublicUser } from './users-api';
 import {
   IMAGE_TYPES,
   LIMITS,
@@ -20,12 +21,6 @@ import {
   validateProfile,
 } from './user-validation';
 import type { ProfileInput } from './user-validation';
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  angler: 'Ribolovac',
-  author: 'Autor',
-  admin: 'Administrator',
-};
 
 function toProfileInput(user: PublicUser): ProfileInput {
   return {
@@ -238,6 +233,12 @@ export function ProfilePage() {
           </p>
         </div>
       </div>
+
+      {user.role === 'admin' && (
+        <Link className="secondary-button profile-admin-link" to="/admin/users">
+          Upravljanje korisnicima
+        </Link>
+      )}
 
       <div className="profile-image-actions">
         <label className="secondary-button" htmlFor="profile-image">

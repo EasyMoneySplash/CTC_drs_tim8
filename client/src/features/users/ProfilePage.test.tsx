@@ -102,6 +102,26 @@ describe('ProfilePage', () => {
     expect(requestAt(fetchMock, 0).url).toBe('/api/users/me');
   });
 
+  it('links administrators to user management', async () => {
+    mockFetch(Response.json({ ...user, role: 'admin' }));
+
+    await openProfile();
+
+    expect(screen.getByText(/Administrator/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Upravljanje korisnicima' })).toHaveAttribute(
+      'href',
+      '/admin/users',
+    );
+  });
+
+  it('hides user management from other roles', async () => {
+    mockFetch(Response.json(user));
+
+    await openProfile();
+
+    expect(screen.queryByRole('link', { name: 'Upravljanje korisnicima' })).not.toBeInTheDocument();
+  });
+
   it('shows a loading error', async () => {
     mockFetch(new Response('', { status: 503 }));
 

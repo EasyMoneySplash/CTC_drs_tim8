@@ -110,6 +110,17 @@ Zaustavljanje bez brisanja podataka:
 
 Opcija --volumes brise podatke i ne koristi se pri redovnom radu.
 
+## Kreiranje administratora
+
+Administrator ne nastaje javnom registracijom. Prvo se registruj kroz
+aplikaciju, a zatim postojecem nalogu dodeli ulogu administratora:
+
+    docker compose exec engine flask --app "ctc_engine:create_app()" promote-admin admin@example.com
+
+Posle ponovne prijave administrator na stranici Profil vidi dugme
+"Upravljanje korisnicima" (/admin/users). Administratorski nalozi se ne mogu
+obrisati kroz aplikaciju.
+
 ## Backend validacija
 
 Iz direktorijuma engine/:

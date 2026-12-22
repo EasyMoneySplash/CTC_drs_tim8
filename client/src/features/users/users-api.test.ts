@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  decodeMessage,
   decodeUser,
+  decodeUserList,
   deleteProfileImage,
+  deleteUser,
   getMe,
+  listUsers,
   profileImageUrl,
   register,
   updateMe,
@@ -245,5 +249,59 @@ describe('profile API', () => {
         `/api/users/${validUser.id}/image?v=abc`,
       );
     }
+  });
+});
+
+describe('admin API', () => {
+  afterEach(() => {
+    clearAuthSession();
+    vi.unstubAllGlobals();
+  });
+
+  it('lists users with the access token', async () => {
+    setAuthSession('header.payload.signature', 60);
+
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ users: [validUser, { ...validUser, role: 'admin' }] }));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await listUsers();
+
+    expect(result.ok && result.data.map((user) => user.role)).toEqual(['angler', 'admin']);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/admin/users');
+    expect(new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('Authorization')).toBe(
+      'Bearer header.payload.signature',
+    );
+  });
+
+  it('deletes a user by id', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json({ message: 'User deleted successfully.' }));
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await deleteUser(validUser.id);
+
+    expect(result).toEqual({ ok: true, data: { message: 'User deleted successfully.' } });
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`/api/admin/users/${validUser.id}`);
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('DELETE');
+  });
+
+  it.each([null, 'text', {}, { users: 'x' }, { users: [{ ...validUser, role: 'owner' }] }])(
+    'rejects an invalid user list %#',
+    (body) => {
+      expect(decodeUserList(body)).toBeUndefined();
+    },
+  );
+
+  it('decodes an empty user list', () => {
+    expect(decodeUserList({ users: [] })).toEqual([]);
+  });
+
+  it.each([null, 'text', {}, { message: 1 }])('rejects an invalid message %#', (body) => {
+    expect(decodeMessage(body)).toBeUndefined();
   });
 });

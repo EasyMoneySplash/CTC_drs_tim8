@@ -165,3 +165,54 @@ export function profileImageUrl(user: PublicUser): string | null {
 
   return `/api/users/${encodeURIComponent(user.id)}/image?v=${encodeURIComponent(user.profileImageKey)}`;
 }
+
+export interface MessageResponse {
+  message: string;
+}
+
+export function decodeMessage(value: unknown): MessageResponse | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+
+  const message = readString(value, 'message');
+
+  return message === undefined ? undefined : { message };
+}
+
+export function decodeUserList(value: unknown): PublicUser[] | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+
+  const items: unknown = Reflect.get(value, 'users');
+
+  if (!Array.isArray(items)) {
+    return undefined;
+  }
+
+  const entries: readonly unknown[] = items;
+  const users: PublicUser[] = [];
+
+  for (const entry of entries) {
+    const user = decodeUser(entry);
+
+    if (user === undefined) {
+      return undefined;
+    }
+
+    users.push(user);
+  }
+
+  return users;
+}
+
+export function listUsers(): Promise<ApiResult<PublicUser[]>> {
+  return requestJson('/api/admin/users', decodeUserList);
+}
+
+export function deleteUser(userId: string): Promise<ApiResult<MessageResponse>> {
+  return requestJson(`/api/admin/users/${encodeURIComponent(userId)}`, decodeMessage, {
+    method: 'DELETE',
+  });
+}
