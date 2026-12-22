@@ -166,3 +166,40 @@ Merge u main zahteva pull request i uspesne obavezne CI provere.
 - Ako generator prijavi neispravan aktivni skup, zaustaviti postupak i obnoviti odgovarajuci skup iz zasticene rezervne kopije.
 - Lokalni Compose runtime verifikovan je na Windows Docker Desktop-u.
 - Linux CI koristi zasebne privremene kredencijale.
+
+## Nadogradnja postojece PostgreSQL baze
+
+Promene bezbednosne politike vaze i za vec inicijalizovan
+`postgres_data` volume. Inicijalizaciona skripta sluzi za kreiranje nove
+baze, dok jednokratni servis `postgres-upgrade` izvrsava zajednicku
+transakcionu, idempotentnu SQL migraciju i nad postojecom bazom.
+
+Pre nadogradnje sacuvati rezervnu kopiju vaznih podataka i lokalnih
+kredencijala na bezbednom mestu. Iz korena repozitorijuma:
+
+```powershell
+docker compose stop gateway engine
+docker compose up -d --build --wait --wait-timeout 180
+docker compose ps -a
+```
+
+Ocekivano stanje: `postgres-upgrade` je `Exited (0)`, a preostali
+servisi su `healthy`. Engine ne treba pokretati mimo Compose zavisnosti
+ako migracija nije uspesna. Ako nadogradnja ne uspe, pregledati:
+
+```powershell
+docker compose logs postgres-upgrade
+```
+
+Migracija ne rotira kredencijale, ne brise tabele i ne zahteva brisanje
+volume-a. Ne koristiti `docker compose down --volumes` za glavni
+razvojni projekat. HBA politika se ucitava iz verzionisanog,
+read-only konfiguracionog fajla; time se izbegava oslanjanje na stari
+`pg_hba.conf` u persistentnom direktorijumu. Za primenu nove Compose
+konfiguracije koristiti `up`, ne samo `restart`.
+
+CI proverava stvarni legacy initializer, neuspesnu migraciju sa
+rollback-om i blokiranjem Engine-a, uspesnu nadogradnju uz ocuvanje
+podataka i kredencijala, ponovljenu migraciju i cistu instalaciju.
+Regresioni test pokrece samo izolovane, nasumicno imenovane Compose
+projekte sa privremenim kredencijalima i brise samo njihove volume-e.

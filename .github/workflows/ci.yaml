@@ -234,6 +234,9 @@ jobs:
       - name: Build container images
         run: docker compose build
 
+      - name: PostgreSQL legacy-volume upgrade regression
+        run: python scripts/check_postgres_upgrade.py
+
       - name: Start fresh infrastructure
         run: docker compose up -d --wait --wait-timeout 120
 

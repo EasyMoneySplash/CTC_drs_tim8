@@ -4,6 +4,11 @@ services:
   postgres:
     image: postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
 
+    command:
+      - postgres
+      - -c
+      - hba_file=/etc/postgresql/ctc-pg_hba.conf
+
     environment:
       POSTGRES_USER: ${CTC_POSTGRES_ADMIN_USER:?Missing admin user}
       POSTGRES_DB: ${CTC_POSTGRES_DATABASE:?Missing database name}
@@ -22,6 +27,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/init/01-create-app-role.sh:/docker-entrypoint-initdb.d/01-create-app-role.sh:ro
+      - ./infra/postgres/migrations/001-harden-app-role.sql:/usr/local/share/ctc/001-harden-app-role.sql:ro
+      - ./infra/postgres/pg_hba.conf:/etc/postgresql/ctc-pg_hba.conf:ro
 
     healthcheck:
       test:
@@ -39,6 +46,46 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  postgres-upgrade:
+    image: postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+
+    user: postgres
+
+    entrypoint:
+      - /bin/bash
+      - /usr/local/bin/ctc-postgres-upgrade.sh
+
+    command: []
+
+    restart: 'no'
+
+    read_only: true
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    environment:
+      POSTGRES_USER: ${CTC_POSTGRES_ADMIN_USER:?Missing admin user}
+      POSTGRES_DB: ${CTC_POSTGRES_DATABASE:?Missing database name}
+      CTC_POSTGRES_APP_USER: ${CTC_POSTGRES_APP_USER:?Missing app user}
+
+    secrets:
+      - postgres_admin_password
+
+    networks:
+      - database
+
+    volumes:
+      - ./infra/postgres/upgrade.sh:/usr/local/bin/ctc-postgres-upgrade.sh:ro
+      - ./infra/postgres/migrations/001-harden-app-role.sql:/usr/local/share/ctc/001-harden-app-role.sql:ro
+
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   redis:
     image: redis:8.2-bookworm@sha256:af882a19a8c1a631440473ac3442aa399d0c3440a8f2634e74f3e8926d8038a8
@@ -129,6 +176,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      postgres-upgrade:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
