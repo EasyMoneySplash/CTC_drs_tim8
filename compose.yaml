@@ -10,7 +10,7 @@ services:
       CTC_POSTGRES_APP_USER: ${CTC_POSTGRES_APP_USER:?Missing app user}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
-      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
 
     secrets:
       - postgres_admin_password
@@ -137,13 +137,60 @@ services:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health/ready', timeout=12).close()"
+        - "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['CTC_ENGINE_PORT'] + '/health/ready', timeout=12).close()"
       interval: 10s
       timeout: 15s
       retries: 5
       start_period: 20s
 
     stop_grace_period: 35s
+
+
+  gateway:
+    image: ctc-gateway:local
+
+    build:
+      context: .
+      dockerfile: infra/nginx/Dockerfile
+
+    user: "101:101"
+
+    read_only: true
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+
+    environment:
+      CTC_ENGINE_PORT: ${CTC_ENGINE_PORT:?Missing engine port}
+
+    ports:
+      - "127.0.0.1:${CTC_GATEWAY_PORT:?Missing gateway port}:8080"
+
+    networks:
+      - frontend
+
+    depends_on:
+      engine:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/health/gateway
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 networks:
   frontend:
