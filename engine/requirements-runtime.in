@@ -3,3 +3,4 @@ SQLAlchemy==2.0.59
 psycopg[binary]==3.3.10
 redis==7.4.1
 gunicorn==27.0.1; sys_platform == "linux"
+PyJWT==2.15.1
