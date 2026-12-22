@@ -25,9 +25,10 @@ RUN python -m pip install \
     && python -m pip check
 
 COPY engine/ctc_engine/ ./ctc_engine/
+COPY engine/gunicorn_config.py ./gunicorn_config.py
 
 USER 10001:10001
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--worker-class", "sync", "--timeout", "30", "--worker-tmp-dir", "/tmp", "--error-logfile", "-", "ctc_engine:create_app()"]
+CMD ["gunicorn", "--config", "/app/gunicorn_config.py", "ctc_engine:create_app()"]

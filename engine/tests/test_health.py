@@ -1,5 +1,8 @@
 """Tests for the application factory and liveness endpoint."""
 
+import logging
+from dataclasses import replace
+
 import pytest
 
 from ctc_engine import create_app
@@ -61,3 +64,23 @@ def test_factory_loads_settings(
 
     assert app.secret_key == settings.flask_secret_key
     assert app.extensions["ctc_settings"] is settings
+
+
+@pytest.mark.parametrize(
+    ("level", "expected"),
+    [
+        ("DEBUG", logging.DEBUG),
+        ("INFO", logging.INFO),
+        ("WARNING", logging.WARNING),
+        ("ERROR", logging.ERROR),
+        ("CRITICAL", logging.CRITICAL),
+    ],
+)
+def test_configured_log_level(
+    settings: Settings,
+    level: str,
+    expected: int,
+) -> None:
+    app = create_app(replace(settings, log_level=level))
+
+    assert app.logger.level == expected
