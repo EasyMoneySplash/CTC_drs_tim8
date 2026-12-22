@@ -2,7 +2,8 @@
 
 from werkzeug.security import check_password_hash, generate_password_hash
 
-PASSWORD_HASH_METHOD = "scrypt:32768:8:3"
+# Public scrypt parameters, not a password.
+PASSWORD_HASH_METHOD = "scrypt:32768:8:3"  # nosec B105
 
 
 def hash_password(password: str) -> str:

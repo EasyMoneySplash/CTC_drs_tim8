@@ -127,7 +127,7 @@ def login() -> tuple[Response, int]:
 
     response = jsonify(
         access_token=result.access_token,
-        token_type="Bearer",
+        token_type="Bearer",  # nosec B106
         expires_in=result.expires_in,
     )
 
