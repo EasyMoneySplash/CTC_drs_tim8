@@ -1,0 +1,366 @@
+name: CTC Continuous Integration
+
+on:
+  push:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ctc-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backend:
+    name: Backend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+          - os: windows-2025
+            platform: windows
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+
+      - name: Install locked dependencies
+        run: |
+          python --version
+          python -m pip install \
+            --only-binary=:all: \
+            --no-deps \
+            -r engine/requirements-runtime.${{ matrix.platform }}-py313.txt \
+            -r engine/requirements-dev.${{ matrix.platform }}-py313.txt
+          python -m pip check
+
+      - name: Ruff backend lint
+        working-directory: engine
+        run: python -m ruff check .
+
+      - name: Ruff backend formatting
+        working-directory: engine
+        run: python -m ruff format --check .
+
+      - name: Ruff infrastructure scripts lint
+        run: python -m ruff check --config engine/pyproject.toml scripts
+
+      - name: Ruff infrastructure scripts formatting
+        run: python -m ruff format --check --config engine/pyproject.toml scripts
+
+      - name: Mypy backend strict
+        working-directory: engine
+        run: python -m mypy ctc_engine tests gunicorn_config.py
+
+      - name: Mypy infrastructure scripts strict
+        run: python -m mypy --config-file engine/pyproject.toml scripts
+
+      - name: Bandit security analysis
+        run: |
+          python -m bandit -r engine/ctc_engine engine/gunicorn_config.py scripts/init_secrets.py
+
+      - name: Runtime dependency audit
+        run: |
+          python -m pip_audit --strict --no-deps \
+            -r engine/requirements-runtime.${{ matrix.platform }}-py313.txt
+
+      - name: Development dependency audit
+        run: |
+          python -m pip_audit --strict --no-deps \
+            -r engine/requirements-dev.${{ matrix.platform }}-py313.txt
+
+      - name: Secret generator tests
+        run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
+
+      - name: Backend tests and coverage
+        working-directory: engine
+        run: |
+          python -m pytest \
+            --cov=ctc_engine \
+            --cov-branch \
+            --cov-fail-under=90 \
+            --cov-report=term-missing \
+            --cov-report=xml:coverage.xml \
+            --junitxml=pytest-results.xml
+
+      - name: Upload backend reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: backend-reports-${{ matrix.platform }}
+          path: |
+            engine/coverage.xml
+            engine/pytest-results.xml
+          retention-days: 7
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-24.04
+          - windows-2025
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: client
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.14.1'
+          package-manager-cache: false
+
+      - name: Verify toolchain
+        run: |
+          node --version
+          npm --version
+          test "$(node --version)" = "v24.14.1"
+          test "$(npm --version)" = "11.11.0"
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=moderate
+
+      - name: TypeScript ESLint and Prettier
+        run: npm run check
+
+      - name: Vitest coverage
+        run: npm run test:coverage
+
+      - name: Install Playwright browsers on Linux
+        if: runner.os == 'Linux'
+        run: |
+          node node_modules/@playwright/test/cli.js install \
+            --with-deps chromium firefox webkit
+
+      - name: Install Playwright browsers on Windows
+        if: runner.os == 'Windows'
+        run: |
+          node node_modules/@playwright/test/cli.js install \
+            chromium firefox webkit
+
+      - name: Production build and browser tests
+        run: npm run e2e
+
+      - name: Upload frontend reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: frontend-reports-${{ matrix.os }}
+          path: |
+            client/coverage/
+            client/playwright-report/
+            client/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  infrastructure:
+    name: Docker integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    env:
+      COMPOSE_PROJECT_NAME: ctc-ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+
+      - name: Verify repository hygiene
+        run: |
+          git diff --check
+          test -z "$(git ls-files -ci --exclude-standard)"
+
+      - name: Prepare isolated CI environment
+        run: |
+          cp .env.example .env
+
+          python scripts/init_secrets.py
+
+          chmod 700 .secrets .secrets/current
+
+          for secret in .secrets/current/*; do
+            printf '::add-mask::%s\n' "$(cat "$secret")"
+            chmod 0444 "$secret"
+          done
+
+      - name: Validate Compose
+        run: |
+          docker compose version
+          docker compose config --quiet
+
+      - name: Build container images
+        run: docker compose build
+
+      - name: Start fresh infrastructure
+        run: docker compose up -d --wait --wait-timeout 120
+
+      - name: Gateway and infrastructure smoke tests
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          import subprocess
+          import urllib.error
+          import urllib.request
+
+          base = "http://127.0.0.1:8080"
+
+          with urllib.request.urlopen(base + "/", timeout=15) as response:
+              html = response.read().decode()
+              assert response.status == 200
+              assert "<title>CTC</title>" in html
+
+              script = re.search(
+                  r'<script[^>]+src="(/assets/[^"]+\.js)"',
+                  html,
+              )
+
+              assert script is not None
+
+          with urllib.request.urlopen(
+              base + script.group(1), timeout=15
+          ) as response:
+              assert response.status == 200
+
+          with urllib.request.urlopen(
+              base + "/health/gateway", timeout=10
+          ) as response:
+              assert response.read().strip() == b"ok"
+
+          with urllib.request.urlopen(
+              base + "/health/live", timeout=15
+          ) as response:
+              assert json.load(response) == {
+                  "status": "ok",
+                  "service": "ctc-engine",
+              }
+
+          with urllib.request.urlopen(
+              base + "/health/ready", timeout=20
+          ) as response:
+              assert json.load(response) == {
+                  "status": "ready",
+                  "checks": {
+                      "postgres": "up",
+                      "redis": "up",
+                  },
+              }
+
+          for service in ("engine", "postgres", "redis"):
+              container = subprocess.check_output(
+                  ["docker", "compose", "ps", "-q", service],
+                  text=True,
+              ).strip()
+
+              assert container
+
+              bindings = subprocess.check_output(
+                  [
+                      "docker", "inspect",
+                      "--format", "{{json .HostConfig.PortBindings}}",
+                      container,
+                  ],
+                  text=True,
+              )
+
+              assert not json.loads(bindings)
+
+          for path in (
+              "/api/__ci_probe_missing__",
+              "/assets/__ci_probe_missing__.js",
+          ):
+              try:
+                  urllib.request.urlopen(base + path, timeout=15)
+              except urllib.error.HTTPError as error:
+                  assert error.code == 404
+              else:
+                  raise SystemExit("Expected HTTP 404.")
+
+          print("ALL DOCKER SMOKE TESTS PASSED")
+          PY
+
+      - name: Report container state
+        if: ${{ always() }}
+        run: |
+          if [ -f .env ]; then
+            docker compose ps -a
+          fi
+
+      - name: Clean up isolated CI infrastructure
+        if: ${{ always() }}
+        run: |
+          if [ -f .env ]; then
+            docker compose down --volumes --remove-orphans
+          fi
+
+  quality-gate:
+    name: Quality gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    needs:
+      - backend
+      - frontend
+      - infrastructure
+
+    if: ${{ always() }}
+
+    steps:
+      - name: Verify all required jobs
+        env:
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          INFRASTRUCTURE_RESULT: ${{ needs.infrastructure.result }}
+        run: |
+          echo "Backend: $BACKEND_RESULT"
+          echo "Frontend: $FRONTEND_RESULT"
+          echo "Infrastructure: $INFRASTRUCTURE_RESULT"
+
+          test "$BACKEND_RESULT" = "success"
+          test "$FRONTEND_RESULT" = "success"
+          test "$INFRASTRUCTURE_RESULT" = "success"
+
+          echo "ALL REQUIRED QUALITY GATES PASSED"
