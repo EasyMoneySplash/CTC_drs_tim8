@@ -6,6 +6,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from ctc_engine.api_errors import api_error
+from ctc_engine.auth_middleware import (
+    get_authenticated_user,
+    require_auth,
+)
 from ctc_engine.config import Settings
 from ctc_engine.database import get_database
 from ctc_engine.redis_store import get_redis_store
@@ -16,6 +20,7 @@ from ctc_engine.services.login_service import (
     LoginBlockedError,
     LoginService,
 )
+from ctc_engine.services.token_revocation import revoke_access_token
 
 auth = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -124,6 +129,35 @@ def login() -> tuple[Response, int]:
         access_token=result.access_token,
         token_type="Bearer",
         expires_in=result.expires_in,
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return response, 200
+
+
+@auth.post("/logout")
+@require_auth
+def logout() -> tuple[Response, int]:
+    """Revoke the authenticated user's current access token."""
+    identity = get_authenticated_user()
+
+    try:
+        revoke_access_token(
+            get_redis_store().client,
+            identity.token_id,
+            identity.expires_at,
+        )
+
+    except RedisError:
+        return api_error(
+            "service_unavailable",
+            "Authentication service is temporarily unavailable.",
+            503,
+        )
+
+    response = jsonify(
+        message="Logged out successfully.",
     )
 
     response.headers["Cache-Control"] = "no-store"
