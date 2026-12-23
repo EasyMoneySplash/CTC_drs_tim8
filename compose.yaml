@@ -84,6 +84,7 @@ services:
       - ./infra/postgres/migrations/001-harden-app-role.sql:/usr/local/share/ctc/001-harden-app-role.sql:ro
       - ./infra/postgres/migrations/002-create-users.sql:/usr/local/share/ctc/002-create-users.sql:ro
       - ./infra/postgres/migrations/003-create-user-profile-images.sql:/usr/local/share/ctc/003-create-user-profile-images.sql:ro
+      - ./infra/postgres/migrations/004-create-author-requests.sql:/usr/local/share/ctc/004-create-author-requests.sql:ro
 
     depends_on:
       postgres:
