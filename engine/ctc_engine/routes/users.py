@@ -10,12 +10,18 @@ from ctc_engine.api_errors import api_error
 from ctc_engine.auth_middleware import get_authenticated_user, require_auth
 from ctc_engine.database import get_database
 from ctc_engine.models.user import User
+from ctc_engine.services.author_request_service import (
+    AuthorRequestNotAllowedError,
+    AuthorRequestPendingError,
+    AuthorRequestService,
+)
 from ctc_engine.services.profile_images import MAX_PROFILE_IMAGE_BYTES, validate_profile_image
 from ctc_engine.services.profile_service import (
     InvalidCurrentPasswordError,
     ProfileService,
     UserNotFoundError,
 )
+from ctc_engine.services.public_author_request import public_author_request
 from ctc_engine.services.public_user import public_user
 from ctc_engine.services.registration_service import (
     EmailAlreadyRegisteredError,
@@ -37,6 +43,11 @@ def get_registration_service() -> RegistrationService:
 def get_profile_service() -> ProfileService:
     """Create a profile service using existing application resources."""
     return ProfileService(get_database())
+
+
+def get_author_request_service() -> AuthorRequestService:
+    """Create an author request service using existing application resources."""
+    return AuthorRequestService(get_database())
 
 
 def _user_response(user: User, status: int = 200) -> tuple[Response, int]:
@@ -226,3 +237,47 @@ def get_user_image(user_id: UUID) -> Response | tuple[Response, int]:
     response.headers["X-Content-Type-Options"] = "nosniff"
 
     return response
+
+
+@users.get("/users/me/author-requests")
+@require_auth
+def get_my_author_request() -> tuple[Response, int]:
+    """Return the authenticated user's latest author role request."""
+    identity = get_authenticated_user()
+
+    try:
+        latest = get_author_request_service().latest_for_user(identity.user_id)
+    except SQLAlchemyError:
+        return _service_unavailable()
+
+    response = jsonify(request=None if latest is None else public_author_request(latest))
+    response.headers["Cache-Control"] = "no-store"
+
+    return response, 200
+
+
+@users.post("/users/me/author-requests")
+@require_auth
+def create_author_request() -> tuple[Response, int]:
+    """Ask administrators for the author role."""
+    identity = get_authenticated_user()
+
+    try:
+        created = get_author_request_service().create_request(identity.user_id)
+    except AuthorRequestPendingError:
+        return api_error(
+            "author_request_pending",
+            "An author request is already waiting for a decision.",
+            409,
+        )
+    except AuthorRequestNotAllowedError:
+        return api_error("already_author", "User already has the author role.", 409)
+    except UserNotFoundError:
+        return _user_not_found()
+    except SQLAlchemyError:
+        return _service_unavailable()
+
+    response = jsonify(public_author_request(created))
+    response.headers["Cache-Control"] = "no-store"
+
+    return response, 201

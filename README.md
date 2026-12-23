@@ -121,6 +121,22 @@ Posle ponovne prijave administrator na stranici Profil vidi dugme
 "Upravljanje korisnicima" (/admin/users). Administratorski nalozi se ne mogu
 obrisati kroz aplikaciju.
 
+## Zahtevi za ulogu autora
+
+Ribolovac na stranici Profil salje zahtev za ulogu autora. Administrator
+zahteve na cekanju vidi uzivo na stranici "Zahtevi za ulogu autora"
+(/admin/author-requests), bez osvezavanja. Zahtev odobrava ili odbija uz
+obavezan razlog, a korisnik o odluci dobija email.
+
+Bez SMTP podesavanja email se samo upisuje u log Engine servisa, sto je
+dovoljno za lokalni razvoj. Za stvarno slanje u .env popuni CTC_SMTP_HOST,
+CTC_SMTP_PORT, CTC_SMTP_SECURITY (starttls, ssl ili none) i CTC_SMTP_SENDER.
+Ako server trazi prijavu, popuni CTC_SMTP_USERNAME, upisi lozinku u zaseban
+fajl, na primer .secrets/smtp_password, i postavi CTC_SMTP_PASSWORD_FILE na
+taj fajl. Lozinka se nikad ne upisuje u .env. Posle izmene:
+
+    docker compose up -d --wait engine
+
 ## Backend validacija
 
 Iz direktorijuma engine/:

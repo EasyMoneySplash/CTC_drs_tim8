@@ -32,6 +32,8 @@ function imageFile(type = 'image/png', size = 16): File {
   return new File([new Uint8Array(size)], 'slika.png', { type });
 }
 
+const AUTHOR_REQUESTS_URL = '/api/users/me/author-requests';
+
 function mockFetch(...responses: Response[]) {
   const fetchMock = vi.fn<typeof fetch>();
 
@@ -39,7 +41,12 @@ function mockFetch(...responses: Response[]) {
     fetchMock.mockResolvedValueOnce(response);
   }
 
-  vi.stubGlobal('fetch', fetchMock);
+  // The author request panel has its own tests; here it always sees no request.
+  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+    input === AUTHOR_REQUESTS_URL
+      ? Promise.resolve(Response.json({ request: null }))
+      : fetchMock(input, init),
+  );
 
   return fetchMock;
 }
@@ -112,6 +119,11 @@ describe('ProfilePage', () => {
       'href',
       '/admin/users',
     );
+    expect(screen.getByRole('link', { name: 'Zahtevi za ulogu autora' })).toHaveAttribute(
+      'href',
+      '/admin/author-requests',
+    );
+    expect(screen.queryByRole('heading', { name: 'Uloga autora' })).not.toBeInTheDocument();
   });
 
   it('hides user management from other roles', async () => {

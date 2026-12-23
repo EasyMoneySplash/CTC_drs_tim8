@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router';
 
 import { useAuthSession } from '../auth/use-auth-session';
 
+import { AuthorRequestPanel } from './AuthorRequestPanel';
 import { ProfileFields } from './ProfileFields';
 import { ROLE_LABELS } from './user-roles';
 import {
@@ -235,9 +236,14 @@ export function ProfilePage() {
       </div>
 
       {user.role === 'admin' && (
-        <Link className="secondary-button profile-admin-link" to="/admin/users">
-          Upravljanje korisnicima
-        </Link>
+        <div className="profile-admin-links">
+          <Link className="secondary-button profile-admin-link" to="/admin/users">
+            Upravljanje korisnicima
+          </Link>
+          <Link className="secondary-button profile-admin-link" to="/admin/author-requests">
+            Zahtevi za ulogu autora
+          </Link>
+        </div>
       )}
 
       <div className="profile-image-actions">
@@ -351,6 +357,8 @@ export function ProfilePage() {
           {pending ? 'Čuvanje...' : 'Sačuvaj izmene'}
         </button>
       </form>
+
+      {user.role === 'angler' && <AuthorRequestPanel />}
     </section>
   );
 }

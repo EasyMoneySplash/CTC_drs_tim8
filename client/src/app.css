@@ -21,7 +21,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -115,7 +116,8 @@ h1 {
 }
 
 .auth-form input,
-.auth-form select {
+.auth-form select,
+.auth-form textarea {
   width: 100%;
   padding: 13px 14px;
   margin-bottom: 12px;
@@ -261,9 +263,15 @@ button:disabled {
   white-space: nowrap;
 }
 
+.profile-admin-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
 .profile-admin-link {
   display: inline-block;
-  margin-top: 16px;
   text-decoration: none;
 }
 
@@ -326,6 +334,71 @@ button:disabled {
 .danger-button:disabled {
   cursor: not-allowed;
   opacity: 0.7;
+}
+
+.author-request-panel {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #d6e1de;
+}
+
+.author-request-panel .primary-button {
+  width: 100%;
+}
+
+.feed-status {
+  display: inline-block;
+  margin: 8px 0 16px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #f1f5f4;
+  color: #5b6f6a;
+}
+
+.feed-status-live {
+  background: #e3efeb;
+  color: #176b5b;
+}
+
+.feed-status-unauthorized,
+.feed-status-forbidden {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.request-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #d6e1de;
+  border-radius: 12px;
+}
+
+.request-card .primary-button,
+.request-card .secondary-button,
+.request-card .danger-button {
+  padding: 8px 14px;
+}
+
+.request-reject-form {
+  flex-basis: 100%;
+}
+
+.request-reject-form textarea {
+  resize: vertical;
 }
 
 @media (max-width: 480px) {

@@ -20,7 +20,7 @@ export interface PublicUser {
   createdAt: string;
 }
 
-function readString(value: object, key: string): string | undefined {
+export function readString(value: object, key: string): string | undefined {
   const field: unknown = Reflect.get(value, key);
 
   return typeof field === 'string' ? field : undefined;

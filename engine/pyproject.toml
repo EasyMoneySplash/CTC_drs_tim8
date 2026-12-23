@@ -60,6 +60,10 @@ exclude = [
     '^dist/',
 ]
 
+[[tool.mypy.overrides]]
+module = ["flask_sock", "simple_websocket"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 minversion = "9.2"
 testpaths = ["tests"]

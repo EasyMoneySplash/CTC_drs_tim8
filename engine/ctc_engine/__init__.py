@@ -8,6 +8,7 @@ from ctc_engine.database import Database
 from ctc_engine.redis_store import RedisStore
 from ctc_engine.routes.admin import admin
 from ctc_engine.routes.auth import auth
+from ctc_engine.routes.author_request_socket import register_author_request_socket
 from ctc_engine.routes.health import health
 from ctc_engine.routes.users import users
 
@@ -31,6 +32,8 @@ def create_app(settings: Settings | None = None) -> Flask:
     app.register_blueprint(auth)
     app.register_blueprint(users)
     app.register_blueprint(admin)
+
+    register_author_request_socket(app)
 
     app.cli.add_command(promote_admin)
 
