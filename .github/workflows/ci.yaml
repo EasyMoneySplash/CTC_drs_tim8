@@ -326,6 +326,8 @@ jobs:
           PY
       - name: Authentication integration tests
         run: docker compose exec -T engine python - < engine/tests/auth_integration_smoke.py
+      - name: Author request integration tests
+        run: docker compose exec -T engine python - < engine/tests/author_requests_integration_smoke.py
       - name: Report container state
         if: ${{ always() }}
         run: |
