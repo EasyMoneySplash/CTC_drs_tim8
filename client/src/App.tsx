@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router';
 import { LoginPage } from './features/auth/LoginPage';
 import { LogoutButton } from './features/auth/LogoutButton';
 import { useAuthSession } from './features/auth/use-auth-session';
+import { LocationsPage } from './features/locations/LocationsPage';
 import { AdminAuthorRequestsPage } from './features/users/AdminAuthorRequestsPage';
 import { AdminUsersPage } from './features/users/AdminUsersPage';
 import { ProfilePage } from './features/users/ProfilePage';
@@ -31,6 +32,7 @@ function AppLayout() {
               </>
             ) : (
               <>
+                <Link to="/locations">Lokacije</Link>
                 <Link to="/profile">Profil</Link>
                 <LogoutButton />
               </>
@@ -70,6 +72,7 @@ function AppLayout() {
 
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/locations/:id?" element={session ? <LocationsPage /> : <LoginPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/author-requests" element={<AdminAuthorRequestsPage />} />

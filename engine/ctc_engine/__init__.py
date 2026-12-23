@@ -10,6 +10,7 @@ from ctc_engine.routes.admin import admin
 from ctc_engine.routes.auth import auth
 from ctc_engine.routes.author_request_socket import register_author_request_socket
 from ctc_engine.routes.health import health
+from ctc_engine.routes.locations import locations
 from ctc_engine.routes.users import users
 
 
@@ -31,6 +32,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     app.register_blueprint(health)
     app.register_blueprint(auth)
     app.register_blueprint(users)
+    app.register_blueprint(locations)
     app.register_blueprint(admin)
 
     register_author_request_socket(app)

@@ -85,6 +85,8 @@ services:
       - ./infra/postgres/migrations/002-create-users.sql:/usr/local/share/ctc/002-create-users.sql:ro
       - ./infra/postgres/migrations/003-create-user-profile-images.sql:/usr/local/share/ctc/003-create-user-profile-images.sql:ro
       - ./infra/postgres/migrations/004-create-author-requests.sql:/usr/local/share/ctc/004-create-author-requests.sql:ro
+      - ./infra/postgres/migrations/005-create-locations.sql:/usr/local/share/ctc/005-create-locations.sql:ro
+      - ./infra/postgres/migrations/006-location-images.sql:/usr/local/share/ctc/006-location-images.sql:ro
 
     depends_on:
       postgres:
