@@ -67,6 +67,11 @@ http {
             proxy_pass http://$engine_address$request_uri;
         }
 
+        location ~ ^/api/locations(/|$) {
+            client_max_body_size 2m;
+            proxy_pass http://$engine_address$request_uri;
+        }
+
         location ~ ^/(api|socket\.io)(/|$) {
             proxy_pass http://$engine_address$request_uri;
         }

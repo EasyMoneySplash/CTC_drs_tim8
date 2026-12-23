@@ -53,4 +53,10 @@ run_migration /usr/local/share/ctc/003-create-user-profile-images.sql
 echo "Applying PostgreSQL schema migration 004."
 run_migration /usr/local/share/ctc/004-create-author-requests.sql
 
+echo "Applying PostgreSQL schema migration 005."
+run_migration /usr/local/share/ctc/005-create-locations.sql
+
+echo "Applying PostgreSQL schema migration 006."
+run_migration /usr/local/share/ctc/006-location-images.sql
+
 echo "PostgreSQL migrations completed."

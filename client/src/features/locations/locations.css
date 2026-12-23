@@ -1,0 +1,88 @@
+.spots {
+  width: min(960px, 100%);
+  align-self: start;
+  overflow-wrap: anywhere;
+}
+.spot-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.spot-bar h1 {
+  margin: 0 auto 0 0;
+}
+.spot-grid,
+.spot-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 20px;
+}
+.spot-card {
+  display: block;
+  background: white;
+  border: 1px solid #cbded8;
+  padding: 24px;
+  border-radius: 16px;
+  color: #203b37;
+}
+.spot-grid a:hover {
+  border-color: #176b5b;
+  text-decoration: none;
+  box-shadow: 0 5px 16px #164e4614;
+}
+.spot-card small,
+.spots dt {
+  color: #176b5b;
+  font-weight: 700;
+}
+.spots dd {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.spots label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+  align-content: start;
+  min-width: 0;
+}
+.spots input,
+.spots textarea,
+.spots select {
+  width: 100%;
+  min-width: 0;
+  border-radius: 8px;
+  border: 1px solid #91aba4;
+  padding: 10px;
+  font-weight: 400;
+  background: white;
+  color: inherit;
+}
+.spots button:not(.primary-button) {
+  background: white;
+  border: 1px solid currentColor;
+  color: #933928;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.spots [role='alert'] {
+  color: #933928;
+}
+@media (max-width: 600px) {
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .app-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.spot-card.spot-fields {
+  display: grid;
+}
+.spots dd:empty::before {
+  content: '—';
+}
