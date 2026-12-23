@@ -3,6 +3,10 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router';
 import { LoginPage } from './features/auth/LoginPage';
 import { LogoutButton } from './features/auth/LogoutButton';
 import { useAuthSession } from './features/auth/use-auth-session';
+import { AdminAuthorRequestsPage } from './features/users/AdminAuthorRequestsPage';
+import { AdminUsersPage } from './features/users/AdminUsersPage';
+import { ProfilePage } from './features/users/ProfilePage';
+import { RegisterPage } from './features/users/RegisterPage';
 
 import './app.css';
 
@@ -20,7 +24,17 @@ function AppLayout() {
           <div className="nav-links">
             <Link to="/">Početna</Link>
 
-            {session === null ? <Link to="/login">Prijava</Link> : <LogoutButton />}
+            {session === null ? (
+              <>
+                <Link to="/login">Prijava</Link>
+                <Link to="/register">Registracija</Link>
+              </>
+            ) : (
+              <>
+                <Link to="/profile">Profil</Link>
+                <LogoutButton />
+              </>
+            )}
           </div>
         </nav>
       </header>
@@ -37,9 +51,14 @@ function AppLayout() {
                 <p>Platforma za razmenu ribolovnih lokacija i ulova.</p>
 
                 {session === null ? (
-                  <Link className="primary-button" to="/login">
-                    Prijavi se
-                  </Link>
+                  <>
+                    <Link className="primary-button" to="/login">
+                      Prijavi se
+                    </Link>
+                    <Link className="primary-button" to="/register">
+                      Registruj se
+                    </Link>
+                  </>
                 ) : (
                   <p className="auth-success" role="status">
                     Uspešno ste prijavljeni.
@@ -50,6 +69,10 @@ function AppLayout() {
           />
 
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/admin/users" element={<AdminUsersPage />} />
+          <Route path="/admin/author-requests" element={<AdminAuthorRequestsPage />} />
 
           <Route
             path="*"

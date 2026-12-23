@@ -83,6 +83,8 @@ services:
       - ./infra/postgres/upgrade.sh:/usr/local/bin/ctc-postgres-upgrade.sh:ro
       - ./infra/postgres/migrations/001-harden-app-role.sql:/usr/local/share/ctc/001-harden-app-role.sql:ro
       - ./infra/postgres/migrations/002-create-users.sql:/usr/local/share/ctc/002-create-users.sql:ro
+      - ./infra/postgres/migrations/003-create-user-profile-images.sql:/usr/local/share/ctc/003-create-user-profile-images.sql:ro
+      - ./infra/postgres/migrations/004-create-author-requests.sql:/usr/local/share/ctc/004-create-author-requests.sql:ro
 
     depends_on:
       postgres:
@@ -163,11 +165,17 @@ services:
       CTC_REDIS_HOST: ${CTC_REDIS_HOST:?Missing Redis host}
       CTC_REDIS_PORT: ${CTC_REDIS_PORT:?Missing Redis port}
       CTC_REDIS_DATABASE: ${CTC_REDIS_DATABASE:?Missing Redis database}
+      CTC_SMTP_HOST: ${CTC_SMTP_HOST:-}
+      CTC_SMTP_PORT: ${CTC_SMTP_PORT:-587}
+      CTC_SMTP_SECURITY: ${CTC_SMTP_SECURITY:-starttls}
+      CTC_SMTP_SENDER: ${CTC_SMTP_SENDER:-}
+      CTC_SMTP_USERNAME: ${CTC_SMTP_USERNAME:-}
 
     secrets:
       - postgres_app_password
       - redis_password
       - flask_secret_key
+      - smtp_password
 
     networks:
       - frontend
@@ -265,6 +273,9 @@ secrets:
 
   flask_secret_key:
     file: ./.secrets/current/flask_secret_key
+
+  smtp_password:
+    file: ${CTC_SMTP_PASSWORD_FILE:-./infra/smtp/no-password}
 
 volumes:
   postgres_data:

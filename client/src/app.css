@@ -20,7 +20,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -113,7 +115,9 @@ h1 {
   font-weight: 600;
 }
 
-.auth-form input {
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
   width: 100%;
   padding: 13px 14px;
   margin-bottom: 12px;
@@ -188,6 +192,213 @@ button:disabled {
 
 .home-card > .primary-button {
   margin-top: 20px;
+}
+
+.home-card > .primary-button + .primary-button {
+  margin-left: 12px;
+}
+
+.auth-switch {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.profile-card {
+  max-width: 520px;
+}
+
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.profile-summary .auth-subtitle {
+  margin: 4px 0 0;
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-avatar-empty {
+  display: grid;
+  place-items: center;
+  background: #e3efeb;
+  color: #176b5b;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.profile-image-actions {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0 24px;
+}
+
+.profile-section-title {
+  margin: 12px 0 4px;
+  font-size: 18px;
+  color: #173f39;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.profile-admin-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.profile-admin-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.admin-card {
+  max-width: 960px;
+}
+
+.admin-table-wrapper {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #d6e1de;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-table th {
+  color: #173f39;
+  font-weight: 700;
+}
+
+.admin-table button {
+  padding: 8px 12px;
+}
+
+.admin-user-name {
+  display: block;
+  font-weight: 600;
+}
+
+.admin-user-email {
+  display: block;
+  color: #5b6f6a;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.danger-button {
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #ffffff;
+  background: #b91c1c;
+}
+
+.danger-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.author-request-panel {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #d6e1de;
+}
+
+.author-request-panel .primary-button {
+  width: 100%;
+}
+
+.feed-status {
+  display: inline-block;
+  margin: 8px 0 16px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #f1f5f4;
+  color: #5b6f6a;
+}
+
+.feed-status-live {
+  background: #e3efeb;
+  color: #176b5b;
+}
+
+.feed-status-unauthorized,
+.feed-status-forbidden {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.request-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.request-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #d6e1de;
+  border-radius: 12px;
+}
+
+.request-card .primary-button,
+.request-card .secondary-button,
+.request-card .danger-button {
+  padding: 8px 14px;
+}
+
+.request-reject-form {
+  flex-basis: 100%;
+}
+
+.request-reject-form textarea {
+  resize: vertical;
 }
 
 @media (max-width: 480px) {
